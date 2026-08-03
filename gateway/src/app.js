@@ -47,6 +47,11 @@ app.get("/", (req, res) => {
  * ------------------------------------------------------------
  */
 
+app.use((req, res, next) => {
+    console.log("Incoming request:", req.method, req.originalUrl);
+    next();
+});
+
 app.use("/api/auth", authRoutes);
 
 module.exports = app;

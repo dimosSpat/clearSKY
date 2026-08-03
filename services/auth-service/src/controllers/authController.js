@@ -67,52 +67,50 @@ const register = async (req, res, next) => {
  */
 const login = async (req, res) => {
 
+    console.log("Request body:", req.body);
+
     try {
 
         const errors = validationResult(req);
 
-        if (!errors.isEmpty()) {
+        console.log("2. Validation completed");
 
+        if (!errors.isEmpty()) {
             return res.status(400).json({
                 success: false,
                 errors: errors.array()
             });
-
         }
 
-        const token =
-            await authService.loginUser(req.body);
+        console.log("3. Calling authService.loginUser()");
+
+        const token = await authService.loginUser(req.body);
+
+        console.log("4. Token generated");
 
         return res.json({
-
             success: true,
-
             message: "Login successful.",
-
             token
-
         });
 
     } catch (error) {
 
-        if (error.message === "INVALID_CREDENTIALS") {
+        console.log("5. Entered catch block");
+        console.error(error);
 
+        if (error.message === "INVALID_CREDENTIALS") {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password."
             });
-
         }
-
-        console.error(error);
 
         return res.status(500).json({
             success: false,
             message: "Internal server error."
         });
-
     }
-
 };
 
 
