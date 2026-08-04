@@ -12,6 +12,7 @@ const morgan = require("morgan");
 const app = express();
 
 const semesterRoutes = require("./routes/semesterRoutes");
+const courseRoutes = require("./routes/courseRoutes");
 
 /**
  * Global Middleware
@@ -39,5 +40,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/semesters", semesterRoutes);
+app.use("/api/courses", courseRoutes);
 
 module.exports = app;
