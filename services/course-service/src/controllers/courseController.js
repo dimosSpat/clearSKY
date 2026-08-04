@@ -2,7 +2,12 @@ const { validationResult } = require("express-validator");
 
 const courseService = require("../services/courseService");
 
-const createCourse = async (req, res) => {
+/**
+ * ============================================================
+ * Create Course
+ * ============================================================
+ */
+const createCourse = async (req, res, next) => {
 
     const errors = validationResult(req);
 
@@ -32,33 +37,18 @@ const createCourse = async (req, res) => {
 
     } catch (error) {
 
-        if (error.message === "SEMESTER_NOT_FOUND") {
-
-            return res.status(404).json({
-
-                success: false,
-
-                message: "Semester not found."
-
-            });
-
-        }
-
-        console.error(error);
-
-        return res.status(500).json({
-
-            success: false,
-
-            message: "Server Error"
-
-        });
+        next(error);
 
     }
 
 };
 
-const getAllCourses = async (req, res) => {
+/**
+ * ============================================================
+ * Get All Courses
+ * ============================================================
+ */
+const getAllCourses = async (req, res, next) => {
 
     try {
 
@@ -74,15 +64,7 @@ const getAllCourses = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
-
-        return res.status(500).json({
-
-            success: false,
-
-            message: "Server Error"
-
-        });
+        next(error);
 
     }
 

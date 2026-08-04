@@ -3,8 +3,8 @@
  * Course Service
  * ============================================================
  */
-
 const { Course, Semester } = require("../models");
+const NotFoundError = require("../errors/NotFoundError");
 
 const createCourse = async (data) => {
 
@@ -12,9 +12,7 @@ const createCourse = async (data) => {
     const semester = await Semester.findByPk(data.semesterId);
 
     if (!semester) {
-
-        throw new Error("SEMESTER_NOT_FOUND");
-
+    throw new NotFoundError("Semester not found.");
     }
 
     return await Course.create(data);

@@ -13,6 +13,7 @@ const app = express();
 
 const semesterRoutes = require("./routes/semesterRoutes");
 const courseRoutes = require("./routes/courseRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
 /**
  * Global Middleware
@@ -41,5 +42,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/semesters", semesterRoutes);
 app.use("/api/courses", courseRoutes);
+
+app.use(errorHandler);
 
 module.exports = app;
