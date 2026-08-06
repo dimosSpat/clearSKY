@@ -54,7 +54,7 @@ const getAllCourses = async (req, res, next) => {
 
     try {
 
-        const courses = await courseService.getAllCourses();
+        const courses = await courseService.getAllCourses(req.query);
 
         return res.json({
 
