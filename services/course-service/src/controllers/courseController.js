@@ -1,6 +1,8 @@
 const { validationResult } = require("express-validator");
 
 const courseService = require("../services/courseService");
+const asyncHandler = require("../utils/asyncHandler");
+
 
 /**
  * ============================================================
@@ -70,7 +72,71 @@ const getAllCourses = async (req, res, next) => {
 
 };
 
+const getCourseById = asyncHandler(async (req, res) => {
+
+    const course = await courseService.getCourseById(req.params.id);
+
+    return res.json({
+
+        success: true,
+
+        course
+
+    });
+
+});
+
+const updateCourse = asyncHandler(async (req, res) => {
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            errors: errors.array()
+
+        });
+
+    }
+
+    const course = await courseService.updateCourse(
+
+        req.params.id,
+        req.body
+
+    );
+
+    return res.json({
+
+        success: true,
+
+        course
+
+    });
+
+});
+
+const deleteCourse = asyncHandler(async (req, res) => {
+
+    await courseService.deleteCourse(req.params.id);
+
+    return res.json({
+
+        success: true,
+
+        message: "Course deleted successfully."
+
+    });
+
+});
+
 module.exports = {
     createCourse,
-    getAllCourses
+    getAllCourses,
+    getCourseById,
+    updateCourse,
+    deleteCourse
 };
