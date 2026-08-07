@@ -47,141 +47,115 @@ const createCourse = async (data) => {
  *
  * GET /api/courses?sort=name
  */
-const getAllCourses = async (query) => {
-
-    /**
-     * --------------------------------------------------------
-     * Read Query Parameters
-     * --------------------------------------------------------
-     *
-     * If a parameter is missing, we use a default value.
-     */
-
-    const {
-
-        search,
-
-        semesterId,
-
-        status,
-
-        sort = "createdAt",
-
-        order = "DESC",
-
-        page = 1,
-
-        limit = 10
-
-    } = query;
-
-    /**
-     * --------------------------------------------------------
-     * Build WHERE Clause
-     * --------------------------------------------------------
-     *
-     * We'll dynamically add filters depending on
-     * which query parameters the user provides.
-     */
-
-    const where = {};
-
-    /**
-     * Search by course name OR course code.
-     */
-
-    if (search) {
-
-        where[Op.or] = [
-
-            {
-                name: {
-                    [Op.like]: `%${search}%`
-                }
-            },
-
-            {
-                code: {
-                    [Op.like]: `%${search}%`
-                }
-            }
-
-        ];
-
-    }
-
-    /**
-     * Filter by semester.
-     */
-
-    if (semesterId) {
-
-        where.semesterId = semesterId;
-
-    }
-
-    /**
-     * Filter by status.
-     */
-
-    if (status) {
-
-        where.status = status;
-
-    }
+const getAllCourses = async (query = {}) => {
 
     /**
      * --------------------------------------------------------
      * Pagination
      * --------------------------------------------------------
+     *
+     * We convert query parameters from strings to numbers.
+     *
+     * Example:
+     *
+     * ?page=2&limit=10
+     *
+     * becomes:
+     *
+     * page = 2
+     * limit = 10
      */
+    let page = Number.parseInt(query.page, 10);
 
+    let limit = Number.parseInt(query.limit, 10);
+
+    /**
+     * --------------------------------------------------------
+     * Safety Defaults
+     * --------------------------------------------------------
+     *
+     * If page is missing or invalid, use page 1.
+     *
+     * If limit is missing or invalid, use 10.
+     */
+    if (!Number.isInteger(page) || page < 1) {
+
+        page = 1;
+
+    }
+
+    if (!Number.isInteger(limit) || limit < 1) {
+
+        limit = 10;
+
+    }
+
+    /**
+     * Prevent extremely large requests.
+     */
+    if (limit > 100) {
+
+        limit = 100;
+
+    }
+
+    /**
+     * --------------------------------------------------------
+     * Calculate Offset
+     * --------------------------------------------------------
+     *
+     * Page 1:
+     *
+     * (1 - 1) * 10 = 0
+     *
+     * Page 2:
+     *
+     * (2 - 1) * 10 = 10
+     */
     const offset = (page - 1) * limit;
 
     /**
      * --------------------------------------------------------
-     * Retrieve Courses
+     * Database Query
      * --------------------------------------------------------
      */
 
-    const { rows, count } = await Course.findAndCountAll({
+    const result = await Course.findAndCountAll({
 
-        where,
+        limit,
+
+        offset,
+
+        order: [
+            ["createdAt", "DESC"]
+        ],
 
         include: [
-
             {
                 model: Semester,
                 as: "semester"
             }
-
-        ],
-
-        order: [
-
-            [sort, order]
-
-        ],
-
-        limit: Number(limit),
-
-        offset: Number(offset)
+        ]
 
     });
 
     /**
-     * Return both the data and useful pagination info.
+     * --------------------------------------------------------
+     * Return Pagination Information
+     * --------------------------------------------------------
      */
 
     return {
 
-        totalCourses: count,
+        courses: result.rows,
 
-        currentPage: Number(page),
+        total: result.count,
 
-        totalPages: Math.ceil(count / limit),
+        page,
 
-        courses: rows
+        limit,
+
+        totalPages: Math.ceil(result.count / limit)
 
     };
 

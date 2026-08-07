@@ -8,6 +8,10 @@ const {
     createCourseValidation
 } = require("../validators/courseValidator");
 
+const {
+    getCoursesValidation
+} = require("../validators/courseQueryValidator");
+
 router.post(
     "/",
     createCourseValidation,
@@ -33,6 +37,12 @@ router.put(
 router.delete(
     "/:id",
     courseController.deleteCourse
+);
+
+router.get(
+    "/",
+    getCoursesValidation,
+    courseController.getAllCourses
 );
 
 module.exports = router;

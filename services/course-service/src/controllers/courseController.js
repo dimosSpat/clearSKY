@@ -50,27 +50,68 @@ const createCourse = async (req, res, next) => {
  * Get All Courses
  * ============================================================
  */
-const getAllCourses = async (req, res, next) => {
+/**
+ * ============================================================
+ * Get All Courses
+ * ============================================================
+ *
+ * Returns a paginated list of courses.
+ * Supports searching, filtering and sorting.
+ */
+const getAllCourses = asyncHandler(async (req, res) => {
 
-    try {
+    /**
+     * --------------------------------------------------------
+     * Check Query Validation
+     * --------------------------------------------------------
+     *
+     * express-validator stores validation errors inside
+     * the current request.
+     */
+    const errors = validationResult(req);
 
-        const courses = await courseService.getAllCourses(req.query);
+    /**
+     * If validation failed, stop here.
+     *
+     * We DO NOT call the service.
+     */
+    if (!errors.isEmpty()) {
 
-        return res.json({
+        return res.status(400).json({
 
-            success: true,
+            success: false,
 
-            courses
+            errors: errors.array()
 
         });
 
-    } catch (error) {
-
-        next(error);
-
     }
 
-};
+    /**
+     * --------------------------------------------------------
+     * Get Courses
+     * --------------------------------------------------------
+     *
+     * Only valid query parameters reach the service.
+     */
+    const courses =
+        await courseService.getAllCourses(req.query);
+
+    /**
+     * --------------------------------------------------------
+     * Send Response
+     * --------------------------------------------------------
+     */
+
+    return res.status(200).json({
+
+        success: true,
+
+        courses
+
+    });
+
+});
 
 const getCourseById = asyncHandler(async (req, res) => {
 
@@ -132,6 +173,8 @@ const deleteCourse = asyncHandler(async (req, res) => {
     });
 
 });
+
+
 
 module.exports = {
     createCourse,
