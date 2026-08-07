@@ -14,8 +14,10 @@
 
 require("dotenv").config();
 
-const app = require("./app");
+require("./models/Grade");
 
+const app = require("./app");
+const sequelize = require("./config/database");
 const connectDatabase =
     require("./config/connectDatabase");
 
@@ -35,6 +37,9 @@ const startServer = async () => {
          * Connect to MySQL first.
          */
         await connectDatabase();
+
+        await sequelize.sync();
+
 
         /**
          * Only start Express after the database
