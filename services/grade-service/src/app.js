@@ -11,6 +11,8 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
+const gradeRoutes = require("./routes/gradeRoutes");
+
 
 const app = express();
 
@@ -72,9 +74,9 @@ app.get("/", (req, res) => {
  * ------------------------------------------------------------
  * Routes
  * ------------------------------------------------------------
- *
- * We'll add the grade routes here later.
  */
+app.use("/api/grades", gradeRoutes);
+
 
 /**
  * Export the Express application.
