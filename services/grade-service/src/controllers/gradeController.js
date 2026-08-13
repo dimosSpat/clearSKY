@@ -104,6 +104,18 @@ const createGrade = async (req, res, next) => {
 
             });
 
+            }
+
+            if (error.message === "STUDENT_NOT_FOUND") {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Student not found."
+
+            });
+
         }
 
 

@@ -14,7 +14,8 @@ const {
   register,
   login,
   getMe,
-  adminDashboard
+  adminDashboard,
+  getUserById
 } = require("../controllers/authController");
 
 const {
@@ -36,6 +37,22 @@ router.post(
   "/login",
   loginValidation,
   login
+);
+
+/**
+ * ============================================================
+ * Get User By ID
+ * ============================================================
+ *
+ * GET /api/auth/users/:id
+ *
+ * This endpoint is used by other microservices to verify
+ * that a user exists.
+ */
+
+router.get(
+    "/users/:id",
+    getUserById
 );
 
 /**

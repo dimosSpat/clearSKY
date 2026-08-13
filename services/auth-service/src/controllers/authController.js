@@ -157,9 +157,99 @@ const adminDashboard = (req, res) => {
 
 };
 
+/**
+ * ============================================================
+ * Get User By ID
+ * ============================================================
+ *
+ * This endpoint is used by other microservices.
+ *
+ * Example:
+ *
+ * GET /api/auth/users/1
+ *
+ * The Grade Service can use this endpoint to check whether
+ * a student exists before creating a grade.
+ *
+ * This keeps the databases separated.
+ *
+ * Grade Service does NOT directly access the Auth database.
+ */
+
+const getUserById = async (req, res, next) => {
+
+    try {
+
+        /**
+         * Get the user ID from the URL.
+         */
+
+        const { id } = req.params;
+
+
+        /**
+         * Find the user in the Auth Service database.
+         */
+
+        const user = await User.findByPk(id);
+
+
+        /**
+         * User doesn't exist.
+         */
+
+        if (!user) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "User not found."
+
+            });
+
+        }
+
+
+        /**
+         * Return only information that other services
+         * actually need.
+         *
+         * NEVER return the password.
+         */
+
+        return res.status(200).json({
+
+            success: true,
+
+            user: {
+
+                id: user.id,
+
+                firstName: user.firstName,
+
+                lastName: user.lastName,
+
+                email: user.email,
+
+                role: user.role
+
+            }
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
 module.exports = {
-  register,
-  login,
-  getMe,
-  adminDashboard
+    register,
+    login,
+    getMe,
+    adminDashboard,
+    getUserById
 };

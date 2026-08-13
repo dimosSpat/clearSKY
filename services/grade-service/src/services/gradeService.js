@@ -25,6 +25,9 @@
 
 //const { Op } = require("sequelize");
 
+
+const courseClient = require("../clients/courseClient");
+const authClient = require("../clients/authClient");
 const Grade = require("../models/Grade");
 
 
@@ -33,28 +36,79 @@ const Grade = require("../models/Grade");
  * Create Grade
  * ============================================================
  *
- * Creates a new grade in the database.
+ * Before creating a grade we verify:
  *
- * Example:
+ * 1. The course exists
+ * 2. The student exists
  *
- * {
- *     "value": 8.5,
- *     "studentId": 1,
- *     "courseId": 2
- * }
+ * Only after both checks succeed do we create the grade.
  */
 
 const createGrade = async (data) => {
 
     /**
-     * Create a new Grade record.
-     *
-     * Sequelize will automatically generate:
-     *
-     *     id
-     *     createdAt
-     *     updatedAt
+     * --------------------------------------------------------
+     * Step 1: Verify Course
+     * --------------------------------------------------------
      */
+
+    console.log("Checking course:", data.courseId);
+
+    const course = await courseClient.getCourseById(
+        data.courseId
+    );
+
+    console.log("Course response:", course);
+
+
+    /**
+     * If the Course Service returned nothing,
+     * the course doesn't exist.
+     */
+
+    if (!course) {
+
+        throw new Error("COURSE_NOT_FOUND");
+
+    }
+
+
+    /**
+     * --------------------------------------------------------
+     * Step 2: Verify Student
+     * --------------------------------------------------------
+     */
+
+    console.log("Checking student:", data.studentId);
+
+    const user = await authClient.getUserById(
+        data.studentId
+    );
+
+    console.log("Student response:", user);
+
+
+    /**
+     * If the Auth Service returned nothing,
+     * the student doesn't exist.
+     */
+
+    if (!user) {
+
+        throw new Error("STUDENT_NOT_FOUND");
+
+    }
+
+
+    /**
+     * --------------------------------------------------------
+     * Step 3: Create Grade
+     * --------------------------------------------------------
+     *
+     * We only reach this point if both the course
+     * and student exist.
+     */
+
     const grade = await Grade.create({
 
         value: data.value,
@@ -65,9 +119,11 @@ const createGrade = async (data) => {
 
     });
 
+
     /**
-     * Return the newly created grade to the controller.
+     * Return the newly created grade.
      */
+
     return grade;
 
 };

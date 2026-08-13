@@ -6,25 +6,28 @@
  * This file is responsible for communicating with the
  * Course Service.
  *
- * Grade Service should not know how the Course Service
- * internally works.
+ * Grade Service does NOT directly access the Course database.
  *
- * It only needs to know:
+ * Instead:
  *
- *     "Give me course X."
+ * Grade Service
+ *      |
+ *      | HTTP request
+ *      v
+ * Course Service
  *
- * This is one of the important ideas behind microservices.
+ * This keeps our microservices independent.
  */
 
 const axios = require("axios");
-const courseClient = require("../clients/courseClient");
+
 
 /**
  * ============================================================
  * Course Service URL
  * ============================================================
  *
- * The URL comes from the environment variables.
+ * This value comes from the Grade Service .env file.
  *
  * Example:
  *
@@ -37,84 +40,84 @@ const COURSE_SERVICE_URL =
 
 /**
  * ============================================================
- * Create Grade
+ * Get Course By ID
  * ============================================================
  *
- * Before creating a grade, we verify that the course exists.
+ * Sends a request to the Course Service asking for
+ * a specific course.
  *
- * IMPORTANT:
+ * Example:
  *
- * Grade Service does NOT directly access the Course database.
+ * getCourseById(1)
  *
- * Instead:
+ * sends:
  *
- * Grade Service
- *       ↓
- * HTTP request
- *       ↓
- * Course Service
+ * GET http://localhost:5002/api/courses/1
  */
 
-const createGrade = async (data) => {
+const getCourseById = async (courseId) => {
 
-    /**
-     * --------------------------------------------------------
-     * Verify Course
-     * --------------------------------------------------------
-     */
+    try {
 
-    const course = await courseClient.getCourseById(
+        /**
+         * Ask the Course Service for the course.
+         */
 
-        data.courseId
+        const response = await axios.get(
 
-    );
+            `${COURSE_SERVICE_URL}/api/courses/${courseId}`
+
+        );
 
 
-    /**
-     * If the Course Service couldn't find the course,
-     * stop the operation.
-     */
+        /**
+         * Return the response from Course Service.
+         */
 
-    if (!course) {
+        return response.data;
 
-        const error = new Error("COURSE_NOT_FOUND");
+    } catch (error) {
+
+        /**
+         * ----------------------------------------------------
+         * Course doesn't exist
+         * ----------------------------------------------------
+         *
+         * If Course Service returns 404, return null.
+         *
+         * The Grade Service can then decide what to do.
+         */
+
+        if (error.response?.status === 404) {
+
+            return null;
+
+        }
+
+
+        /**
+         * ----------------------------------------------------
+         * Unexpected error
+         * ----------------------------------------------------
+         *
+         * For example:
+         *
+         * - Course Service is offline
+         * - Wrong port
+         * - Network error
+         */
 
         throw error;
 
     }
 
-
-    /**
-     * --------------------------------------------------------
-     * Create Grade
-     * --------------------------------------------------------
-     *
-     * Only create the grade after the course has been
-     * successfully verified.
-     */
-
-    const grade = await Grade.create({
-
-        value: data.value,
-
-        studentId: data.studentId,
-
-        courseId: data.courseId
-
-    });
-
-
-    /**
-     * Return the newly created grade.
-     */
-
-    return grade;
-
 };
 
 
 /**
- * Export the client function.
+ * ============================================================
+ * Export
+ * ============================================================
  */
 
 module.exports = {
