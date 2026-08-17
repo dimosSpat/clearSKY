@@ -14,6 +14,9 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 
 const authRoutes = require("./routes/authRoutes");
+const courseRoutes = require("./routes/courseRoutes");
+const gradeRoutes = require("./routes/gradeRoutes");
+const semesterRoutes = require("./routes/semesterRoutes");
 
 const app = express();
 
@@ -26,7 +29,8 @@ const app = express();
 app.use(cors());
 app.use(helmet());
 app.use(morgan("dev"));
-app.use(express.json());
+// Do NOT parse JSON globally before proxy routes.
+// The downstream microservices will handle JSON parsing.
 
 /**
  * ------------------------------------------------------------
@@ -53,5 +57,8 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/courses", courseRoutes);
+app.use("/api/grades", gradeRoutes);
+app.use("/api/semesters", semesterRoutes);
 
 module.exports = app;
